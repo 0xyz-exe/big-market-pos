@@ -8,19 +8,24 @@ Repository: https://github.com/0xyz-exe/big-market-pos
 
 ## Screenshots
 
-### Antarmuka Kasir POS
+### 1. Antarmuka Kasir POS
+Layar terminal kasir POS interaktif dengan pencarian produk cerdas, integrasi barcode scanner USB, perhitungan diskon & pajak otomatis, validasi modal uang awal shift, serta kalkulasi uang kembalian tunai:
 ![Antarmuka kasir POS](docs/screenshots/01_pos_checkout.png)
 
-### Manajemen Stok & Katalog Produk
+### 2. Manajemen Stok & Katalog Produk
+Katalog master produk multi-cabang dengan nomor SKU unik, klasifikasi kategori, harga jual bertingkat, kuantitas stok fisik real-time, dan batas ambang minimum stok (low-stock warning):
 ![Katalog produk](docs/screenshots/02_products.png)
 
-### Laporan Penjualan & Laba Kotor
+### 3. Laporan Penjualan & Laba Kotor
+Laporan performa penjualan komprehensif berbasis zona waktu Asia/Jakarta dengan metrik transaksi selesai, total omzet, rincian diskon/pajak, Harga Pokok Penjualan (HPP), serta kalkulasi laba kotor:
 ![Laporan penjualan](docs/screenshots/03_sales_report.png)
 
-### Manajemen Biaya Operasional
+### 4. Manajemen Biaya Operasional
+Pencatatan dan verifikasi pengeluaran kas cabang dengan alokasi kategori operasional, bukti struk pengeluaran, status persetujuan berjenjang (Menunggu/Disetujui/Ditolak), dan audit trail petugas:
 ![Biaya operasional](docs/screenshots/04_expenses.png)
 
-### Autentikasi Staf
+### 5. Autentikasi Staf & Pembagian Cabang
+Halaman masuk sistem staf terisolasi dengan proteksi rate limiting, regenerasi sesi aman, pemilihan cabang operasional terkelola, dan pembatasan akses berbasis role & permission:
 ![Login staf](docs/screenshots/05_login.png)
 
 > **Status proyek:** Fitur inti autentikasi staf, isolasi cabang, katalog

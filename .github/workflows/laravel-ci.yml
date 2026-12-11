@@ -1,0 +1,117 @@
+name: Laravel CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, pdo_sqlite, pdo_pgsql, fileinfo, zip, mbstring
+          coverage: xdebug
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: cp .env.example .env
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: composer check-platform-reqs
+      - run: php artisan key:generate --force
+      - run: npm ci
+      - run: npm run build
+      - name: PHPUnit and coverage
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ':memory:'
+        run: vendor/bin/phpunit --coverage-text --coverage-clover=coverage.xml
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: phpunit-coverage
+          path: coverage.xml
+          if-no-files-found: error
+      - run: php artisan view:cache
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: composer audit --locked
+      - name: npm dependency audit (high and critical gate)
+        if: always()
+        run: npm audit --audit-level=high
+
+  postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: pos_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci -d pos_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: pos_ci
+      DB_USERNAME: ci
+      DB_PASSWORD: ci-only-password
+      DB_URL: ''
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, pdo_pgsql, fileinfo, zip, mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: cp .env.example .env
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: php artisan key:generate --force
+      - run: npm ci
+      - run: npm run build
+      - run: php artisan migrate --force
+      - name: Verify PostgreSQL is actually configured
+        run: php artisan tinker --execute="if (config('database.default') !== 'pgsql' || DB::connection()->getDriverName() !== 'pgsql') { throw new RuntimeException('Expected PostgreSQL'); }"
+      - name: Run PostgreSQL concurrency regression tests without skips
+        run: vendor/bin/phpunit --filter PostgresConcurrencyTest --fail-on-skipped
+      - name: Run full PostgreSQL suite
+        run: vendor/bin/phpunit --fail-on-skipped

@@ -1,5 +1,7 @@
 # Big Market POS
 
+[![Laravel CI](https://github.com/0xyz-exe/big-market-pos/actions/workflows/laravel-ci.yml/badge.svg?branch=main)](https://github.com/0xyz-exe/big-market-pos/actions/workflows/laravel-ci.yml)
+
 Sistem point of sale (POS) dan manajemen operasional supermarket multi-cabang
 berbasis Laravel. Aplikasi ini menggunakan antarmuka berbahasa Indonesia,
 mata uang IDR, dan zona waktu `Asia/Jakarta`.

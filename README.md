@@ -6,10 +6,12 @@ mata uang IDR, dan zona waktu `Asia/Jakarta`.
 
 Repository: https://github.com/0xyz-exe/big-market-pos
 
+Project verification and limitations: [Engineering status](docs/ENGINEERING-STATUS.md) · [Security policy](SECURITY.md).
+
 ## Screenshots
 
 ### 1. Antarmuka Kasir POS
-Layar terminal kasir POS interaktif dengan pencarian produk cerdas, integrasi barcode scanner USB, perhitungan diskon & pajak otomatis, validasi modal uang awal shift, serta kalkulasi uang kembalian tunai:
+Layar terminal kasir POS interaktif dengan pencarian produk cerdas, integrasi barcode scanner USB, perhitungan diskon & pajak otomatis, serta kalkulasi uang kembalian tunai:
 ![Antarmuka kasir POS](docs/screenshots/01_pos_checkout.png)
 
 ### 2. Manajemen Stok & Katalog Produk
@@ -31,8 +33,7 @@ Halaman masuk sistem staf terisolasi dengan proteksi rate limiting, regenerasi s
 > **Status proyek:** Fitur inti autentikasi staf, isolasi cabang, katalog
 > produk, penyesuaian stok, checkout tunai, struk, laporan penjualan, serta
 > pencatatan dan persetujuan biaya operasional sudah tersedia. Fitur
-> purchasing, shift kasir, refund, laporan keuangan yang lebih luas, dan
-> pembayaran berbasis provider belum tersedia.
+> purchasing dan shift kasir memiliki route implementasi; cakupan end-to-end belum diverifikasi pada commit yang ditinjau. Refund, laporan keuangan yang lebih luas, dan pembayaran berbasis provider tetap memerlukan verifikasi.
 
 ## Fitur
 
@@ -182,8 +183,8 @@ php artisan test --filter=InventoryAdjustmentTest
 Fitur berikut belum diimplementasikan:
 
 - Pengeditan/import produk dan UI administrasi kategori.
-- Stock count, transfer stok, penerimaan barang, dan purchasing.
-- Shift kasir, refund, supplier payment, dan payment gateway.
+- Stock count, transfer stok, serta verifikasi end-to-end penerimaan barang dan purchasing.
+- Verifikasi end-to-end shift kasir; refund, supplier payment, dan payment gateway.
 - Laporan keuangan yang memasukkan biaya operasional secara menyeluruh.
 - Administrasi user/cabang, audit-log UI, dan upload bukti biaya.
 - Immutability pada level database untuk seluruh data historis.

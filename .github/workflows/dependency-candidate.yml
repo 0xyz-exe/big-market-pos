@@ -1,0 +1,41 @@
+name: Dependency remediation candidate
+on:
+  push:
+    branches: [ci/dependency-remediation-candidate]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, pdo_sqlite, pdo_pgsql, fileinfo, zip, mbstring
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Resolve compatible PHP updates
+        run: composer update --with-all-dependencies --no-interaction --no-scripts --prefer-dist
+      - name: Resolve compatible npm updates
+        if: always()
+        run: npm audit fix --package-lock-only --ignore-scripts
+      - name: Audit PHP candidate
+        if: always()
+        run: composer audit --locked
+      - name: Audit npm candidate
+        if: always()
+        run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-lockfiles
+          path: |
+            composer.lock
+            package-lock.json
+          if-no-files-found: error

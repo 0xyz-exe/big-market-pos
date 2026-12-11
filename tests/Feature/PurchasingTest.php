@@ -70,7 +70,7 @@ class PurchasingTest extends TestCase
 
         $this->assertDatabaseHas('purchase_orders', ['id' => $order->id, 'status' => 'received']);
         $this->assertSame('7.000', InventoryBalance::query()->sole()->quantity_on_hand);
-        $this->assertSame('371.43', DB::table('branch_products')->value('purchase_cost'));
+        $this->assertSame('371.43', (string) DB::table('branch_products')->value('purchase_cost'));
         $this->assertSame(2, InventoryMovement::query()->where('movement_type', 'purchase_in')->count());
     }
 

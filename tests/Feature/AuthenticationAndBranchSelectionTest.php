@@ -36,6 +36,22 @@ class AuthenticationAndBranchSelectionTest extends TestCase
         $this->assertNotNull($user->fresh()->last_login_at);
     }
 
+    public function test_direct_dashboard_login_requires_fresh_branch_selection(): void
+    {
+        $user = User::factory()->create(['password' => 'Correct-Horse-1']);
+
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'Correct-Horse-1',
+        ])->assertRedirect(route('branches.select'));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertNull(session('active_branch_id'));
+        $this->assertNull(session('url.intended'));
+        $this->get(route('dashboard'))->assertForbidden();
+    }
+
     public function test_invalid_credentials_and_inactive_accounts_cannot_sign_in(): void
     {
         $user = User::factory()->create(['password' => 'Correct-Horse-1']);

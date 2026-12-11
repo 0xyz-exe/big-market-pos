@@ -36,13 +36,14 @@ class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget(['active_branch_id', 'url.intended']);
         $request->user()->forceFill(['last_login_at' => now()])->save();
 
         if ($request->user()->must_change_password) {
             return redirect()->route('account.password.edit');
         }
 
-        return redirect()->intended(route('branches.select'));
+        return redirect()->route('branches.select');
     }
 
     public function destroy(Request $request): RedirectResponse
